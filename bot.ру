@@ -1,0 +1,44 @@
+import asyncio
+import os
+from datetime import datetime
+from zoneinfo import ZoneInfo
+from aiogram import Bot, Dispatcher
+from aiogram.filters import Command
+from aiogram.types import Message
+
+TZ = ZoneInfo("Moscow")  # поменяйте на свой часовой пояс
+
+bot = Bot(os.getenv("9079847902:AAFS8P_h0W3JIXyHkCjsag_0qxpNQqWiqcI"))
+dp = Dispatcher()
+
+def plural(n: int, one: str, few: str, many: str) -> str:
+    if 11 <= n % 100 <= 14:
+        return many
+    if n % 10 == 1:
+        return one
+    if 2 <= n % 10 <= 4:
+        return few
+    return many
+
+@dp.message(Command("newyear"))
+async def newyear(message: Message):
+    now = datetime.now(TZ)
+    if now.month == 1 and now.day == 1:
+        await message.answer("С Новым годом! 🎄")
+        return
+    target = datetime(now.year + 1, 1, 1, tzinfo=TZ)
+    delta = target - now
+    days = delta.days
+    hours = delta.seconds // 3600
+    minutes = (delta.seconds % 3600) // 60
+    await message.answer(
+        f"До Нового года осталось:\n"
+        f"{days} {plural(days, 'день', 'дня', 'дней')}, "
+        f"{hours} {plural(hours, 'час', 'часа', 'часов')}, "
+        f"{minutes} {plural(minutes, 'минута', 'минуты', 'минут')} 🎄"
+    )
+
+async def main():
+    await dp.start_polling(bot)
+
+asyncio.run(main())
